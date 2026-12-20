@@ -51,3 +51,22 @@ func Capitalize(s string) string {
 	}
 	return b.String()
 }
+
+// Truncate shortens s to at most n runes (Unicode code points, not bytes) and
+// marks the cut with an ellipsis. If n <= 0 it returns "". If s has n runes or
+// fewer it is returned unchanged. Otherwise the first n runes of s are
+// returned followed by "…" (U+2026); the ellipsis is appended and does not
+// count toward n. Grapheme clusters are not considered: the unit is the rune.
+func Truncate(s string, n int) string {
+	if n <= 0 {
+		return ""
+	}
+	count := 0
+	for i := range s {
+		if count == n {
+			return s[:i] + "…"
+		}
+		count++
+	}
+	return s
+}
