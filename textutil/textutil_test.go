@@ -1,6 +1,9 @@
 package textutil
 
-import "testing"
+import (
+	"testing"
+	"unicode/utf8"
+)
 
 func TestReverse(t *testing.T) {
 	for in, want := range map[string]string{"": "", "a": "a", "abc": "cba", "héllo": "olléh"} {
@@ -40,6 +43,45 @@ func TestCapitalize(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := Capitalize(tc.in); got != tc.want {
 				t.Errorf("Capitalize(%q) = %q, want %q", tc.in, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestTruncate(t *testing.T) {
+	tests := []struct {
+		name string
+		in   string
+		n    int
+		want string
+	}{
+		{"empty positive", "", 3, ""},
+		{"empty zero", "", 0, ""},
+		{"empty negative", "", -1, ""},
+		{"zero", "hello", 0, ""},
+		{"negative", "hello", -1, ""},
+		{"exact ascii", "hello", 5, "hello"},
+		{"exact non-ascii", "héllo", 5, "héllo"},
+		{"shorter", "hello", 10, "hello"},
+		{"longer", "hello world", 5, "hello…"},
+		{"accented cut", "héllo wörld", 4, "héll…"},
+		{"cut right after multibyte", "héllo", 2, "hé…"},
+		{"cjk cut", "日本語テキスト", 3, "日本語…"},
+		{"cjk exact bytes exceed n", "日本語", 3, "日本語"},
+		{"cjk shorter", "日本語", 5, "日本語"},
+		{"emoji cut", "😀😁😂🤣", 2, "😀😁…"},
+		{"emoji exact", "😀😁", 2, "😀😁"},
+		{"mixed widths", "a é 日 😀 z", 7, "a é 日 😀…"},
+		{"n one", "éa", 1, "é…"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := Truncate(tc.in, tc.n)
+			if got != tc.want {
+				t.Errorf("Truncate(%q, %d) = %q, want %q", tc.in, tc.n, got, tc.want)
+			}
+			if !utf8.ValidString(got) {
+				t.Errorf("Truncate(%q, %d) = %q is not valid UTF-8", tc.in, tc.n, got)
 			}
 		})
 	}
