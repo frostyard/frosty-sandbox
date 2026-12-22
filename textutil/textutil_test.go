@@ -6,7 +6,8 @@ import (
 )
 
 func TestReverse(t *testing.T) {
-	for in, want := range map[string]string{"": "", "a": "a", "abc": "cba", "héllo": "olléh"} {
+	for in, want := range map[string]string{"": "", "a": "a", "abc": "cba", "héllo": "olléh",
+		"a😀b": "b😀a", "日a本b": "b本a日", "e\u0301x": "x\u0301e"} {
 		if got := Reverse(in); got != want {
 			t.Errorf("Reverse(%q) = %q, want %q", in, got, want)
 		}
