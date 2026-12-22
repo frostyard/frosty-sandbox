@@ -14,7 +14,11 @@ func TestReverse(t *testing.T) {
 }
 
 func TestWordCount(t *testing.T) {
-	for in, want := range map[string]int{"": 0, "one": 1, "  two  words ": 2, "a\tb\nc": 3} {
+	for in, want := range map[string]int{"": 0, "one": 1, "  two  words ": 2, "a\tb\nc": 3,
+		"one\u00a0two":                  2,
+		"one\t\u2003\t\u2003two":        2,
+		"\u00a0\t\u2003 \u2003\t\u00a0": 0,
+	} {
 		if got := WordCount(in); got != want {
 			t.Errorf("WordCount(%q) = %d, want %d", in, got, want)
 		}
